@@ -103,6 +103,7 @@ class FCodePrinter(CodePrinter):
         'contract': True,
         'standard': 77,
         'name_mangling': True,
+        'continuation_char': '@',
     })
 
     _operators = {
@@ -140,7 +141,8 @@ class FCodePrinter(CodePrinter):
     @property
     def _lead(self):
         if self._settings['source_format'] == 'fixed':
-            return {'code': "      ", 'cont': "     @ ", 'comment': "C     "}
+            cont = self._settings['continuation_char']
+            return {'code': "      ", 'cont': f"     {cont} ", 'comment': "C     "}
         elif self._settings['source_format'] == 'free':
             return {'code': "", 'cont': "      ", 'comment': "! "}
         else:

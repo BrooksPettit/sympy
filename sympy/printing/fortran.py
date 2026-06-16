@@ -114,9 +114,27 @@ class FCodePrinter(CodePrinter):
         'not': '.not. ',
     }
 
-    _relationals = {
-        '!=': '/=',
-    }
+    _default_relationals = {
+            '!=': '/=',
+            }
+
+    def _extend_relationals(self) -> dict[str,str]:
+        """Return correct relational operators for pre F90 standards"""
+
+        if (self._settings['standard']<=77) and (self._settings['source_format']=='fixed'):
+            # only use F77 operators if generating fixed source
+            # if generating free source, it's likely the compiler supports F90 operators
+            self._relationals = dict(self._default_relationals, **{
+                '<':  '.lt.',
+                '<=': '.le.',
+                '==': '.eq.',
+                '!=': '.ne.',
+                '>':  '.gt.',
+                '>=': '.ge.',
+                }
+                                     )
+        else:
+            self._relationals = self._default_relationals
 
     def __init__(self, settings=None):
         if not settings:
@@ -137,6 +155,7 @@ class FCodePrinter(CodePrinter):
             raise ValueError("Unknown Fortran standard: %s" % self._settings[
                              'standard'])
         self.module_uses = defaultdict(set)  # e.g.: use iso_c_binding, only: c_int
+        self._extend_relationals()
 
     @property
     def _lead(self):

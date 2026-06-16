@@ -443,7 +443,7 @@ def test_fcode_Piecewise():
     expected = "      merge(x, x**2, x < 1)"
     assert code == expected
     assert fcode(Piecewise((x, x < 1), (x**2, True)), assign_to="var") == (
-        "      if (x < 1) then\n"
+        "      if (x .lt. 1) then\n"
         "         var = x\n"
         "      else\n"
         "         var = x**2\n"
@@ -455,7 +455,7 @@ def test_fcode_Piecewise():
         a = diff(a, x)
         b = diff(b, x)
     expected = (
-        "      if (x < 0) then\n"
+        "      if (x .lt. 0) then\n"
         "         weird_name = -cos(x)/x + 10*sin(x)/x**2 + 90*cos(x)/x**3 - 720*\n"
         "     @ sin(x)/x**4 - 5040*cos(x)/x**5 + 30240*sin(x)/x**6 + 151200*cos(x\n"
         "     @ )/x**7 - 604800*sin(x)/x**8 - 1814400*cos(x)/x**9 + 3628800*sin(x\n"
@@ -742,7 +742,7 @@ def test_Matrix_printing():
     A = MatrixSymbol('A', 3, 1)
     assert fcode(mat, A) == (
         "      A(1, 1) = x*y\n"
-        "      if (y > 0) then\n"
+        "      if (y .gt. 0) then\n"
         "         A(2, 1) = x + 2\n"
         "      else\n"
         "         A(2, 1) = y\n"
